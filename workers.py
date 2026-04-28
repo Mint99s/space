@@ -138,6 +138,44 @@ class WorkerManager:
     def get_workers_in_building(self, building):
         return [w for w in self.workers if w.assigned_building == building]
     
+    def can_reproduce(self, max_capacity, resource_manager):
+        alive_workers = [w for w in self.workers if w.is_alive()]
+        
+        if len(alive_workers) < 2:
+            return False, '工人数量不足（至少需要2人）'
+        
+        if len(alive_workers) >= max_capacity:
+            return False, '已达到栖息地容量上限'
+        
+        if resource_manager.get_resource('oxygen') < 30:
+            return False, '氧气不足（需要至少30）'
+        
+        if resource_manager.get_resource('credits') < 20:
+            return False, '信用点不足（需要至少20）'
+        
+        return True, '可以繁殖'
+    
+    def reproduce(self, max_capacity, resource_manager):
+        import random
+        
+        can_do, message = self.can_reproduce(max_capacity, resource_manager)
+        if not can_do:
+            return False, message
+        
+        reproduction_chance = 0.15
+        
+        if random.random() < reproduction_chance:
+            resource_manager.remove_resource('oxygen', 20)
+            resource_manager.remove_resource('credits', 15)
+            
+            new_worker = self.add_worker()
+            new_worker.health = 80
+            new_worker.hunger = 100
+            
+            return True, f'新工人 {new_worker.name} 出生了！'
+        
+        return False, '今天没有新工人出生'
+    
     def draw_workers_on_building(self, screen, building, offset_x=0, offset_y=0):
         workers_in_building = self.get_workers_in_building(building)
         if not workers_in_building:

@@ -218,6 +218,14 @@ class SpaceColonyGame:
         if dead_workers:
             self.message_log.add_message(f'{len(dead_workers)} 名工人死亡！', RED)
         
+        max_worker_capacity = self.building_manager.get_max_workers() or 5
+        if max_worker_capacity < 5:
+            max_worker_capacity = 5
+        
+        reproduced, message = self.worker_manager.reproduce(max_worker_capacity, self.resource_manager)
+        if reproduced:
+            self.message_log.add_message(message, CYAN)
+        
         if random.random() < METEOR_CHANCE:
             self.trigger_meteor_strike()
         
@@ -308,38 +316,59 @@ class SpaceColonyGame:
                     self.selected_building = None
                     self.info_panel.set_selected_building(None, self.building_manager)
             
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
-                    grid_rect = pygame.Rect(
-                        self.grid_offset_x, self.grid_offset_y,
-                        GRID_WIDTH * GRID_SIZE, GRID_HEIGHT * GRID_SIZE
-                    )
-                    
-                    if grid_rect.collidepoint(event.pos):
-                        self.handle_grid_click(event.pos)
-                        self.update_ui_buttons()
-                    else:
-                        handled = False
-                        handled = self.build_panel.handle_event(event) or handled
-                        handled = self.info_panel.handle_event(event) or handled
-                        handled = self.tech_panel.handle_event(event) or handled
-                        handled = self.next_day_btn.handle_event(event) or handled
-                        handled = self.assign_worker_btn.handle_event(event) or handled
-                        handled = self.unassign_worker_btn.handle_event(event) or handled
-                        
-                        if not handled:
-                            self.selected_building_type = None
-                            self.selected_building = None
-                            self.info_panel.set_selected_building(None, self.building_manager)
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                self._handle_mouse_click(event.pos)
             
             if event.type == pygame.MOUSEMOTION:
-                self.next_day_btn.handle_event(event)
-                self.assign_worker_btn.handle_event(event)
-                self.unassign_worker_btn.handle_event(event)
-                for btn in self.build_panel.buttons:
-                    btn.handle_event(event)
-                for btn in self.tech_panel.buttons:
-                    btn.handle_event(event)
+                self._handle_mouse_motion(event)
+    
+    def _handle_mouse_click(self, pos):
+        grid_rect = pygame.Rect(
+            self.grid_offset_x, self.grid_offset_y,
+            GRID_WIDTH * GRID_SIZE, GRID_HEIGHT * GRID_SIZE
+        )
+        
+        if grid_rect.collidepoint(pos):
+            self.handle_grid_click(pos)
+            self.update_ui_buttons()
+            return
+        
+        for btn in self.build_panel.buttons:
+            if btn.rect.collidepoint(pos) and btn.enabled and btn.callback:
+                btn.callback()
+                return
+        
+        for btn in self.tech_panel.buttons:
+            if btn.rect.collidepoint(pos) and btn.enabled and btn.callback:
+                btn.callback()
+                return
+        
+        if self.next_day_btn.rect.collidepoint(pos) and self.next_day_btn.enabled and self.next_day_btn.callback:
+            self.next_day_btn.callback()
+            return
+        
+        if self.assign_worker_btn.rect.collidepoint(pos) and self.assign_worker_btn.enabled and self.assign_worker_btn.callback:
+            self.assign_worker_btn.callback()
+            return
+        
+        if self.unassign_worker_btn.rect.collidepoint(pos) and self.unassign_worker_btn.enabled and self.unassign_worker_btn.callback:
+            self.unassign_worker_btn.callback()
+            return
+        
+        self.selected_building_type = None
+        self.selected_building = None
+        self.info_panel.set_selected_building(None, self.building_manager)
+    
+    def _handle_mouse_motion(self, event):
+        self.next_day_btn.handle_event(event)
+        self.assign_worker_btn.handle_event(event)
+        self.unassign_worker_btn.handle_event(event)
+        
+        for btn in self.build_panel.buttons:
+            btn.handle_event(event)
+        
+        for btn in self.tech_panel.buttons:
+            btn.handle_event(event)
     
     def draw_grid(self):
         ground = self.assets.get('mars_ground')
