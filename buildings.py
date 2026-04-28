@@ -1,6 +1,8 @@
+# -*- coding: utf-8 -*-
 import pygame
 import os
 from config import *
+from font_manager import render_text
 
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 
@@ -81,7 +83,7 @@ class Building:
         return False
     
     def get_storage_bonus(self):
-        if 'storage_bonus' in BUILDING_EFFECTS[self.type] and self.active and self.assigned_workers > 0:
+        if 'storage_bonus' in BUILDING_EFFECTS[self.type] and self.active:
             return BUILDING_EFFECTS[self.type]['storage_bonus']
         return 0
     
@@ -109,8 +111,7 @@ class Building:
                            (bar_x, bar_y, int(bar_width * health_ratio), bar_height))
         
         if self.max_workers > 0:
-            font = pygame.font.Font(None, 20)
-            worker_text = font.render(f'{self.assigned_workers}/{self.max_workers}', True, WHITE)
+            worker_text = render_text(f'{self.assigned_workers}/{self.max_workers}', 18, WHITE)
             text_rect = worker_text.get_rect(topright=(self.x + offset_x + GRID_SIZE - 5, self.y + offset_y + 5))
             
             s = pygame.Surface((text_rect.width + 4, text_rect.height + 2), pygame.SRCALPHA)

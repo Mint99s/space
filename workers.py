@@ -1,6 +1,8 @@
+# -*- coding: utf-8 -*-
 import pygame
 import os
 from config import *
+from font_manager import render_text
 
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 
@@ -157,6 +159,5 @@ class WorkerManager:
                 pygame.draw.circle(screen, (100, 180, 255), (x + 10, y + 10), 8, 2)
         
         if len(workers_in_building) > 3:
-            font = pygame.font.Font(None, 16)
-            more_text = font.render(f'+{len(workers_in_building) - 3}', True, WHITE)
+            more_text = render_text(f'+{len(workers_in_building) - 3}', 16, WHITE)
             screen.blit(more_text, (building.x + offset_x + GRID_SIZE - 30, building.y + offset_y + GRID_SIZE - 20))

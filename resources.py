@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 class ResourceManager:
     def __init__(self):
         self.resources = {
@@ -5,7 +6,7 @@ class ResourceManager:
             'power': 50,
             'minerals': 30,
             'credits': 100,
-            'research_points': 0
+            'research_points': 20
         }
         
         self.max_storage = {

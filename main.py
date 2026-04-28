@@ -10,12 +10,15 @@ from buildings import BuildingManager
 from workers import WorkerManager
 from tech import TechManager
 from ui import Button, ResourceBar, BuildPanel, InfoPanel, TechPanel, MessageLog
+from font_manager import FontManager, render_text
 
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 
 class SpaceColonyGame:
     def __init__(self):
         pygame.init()
+        self.font_manager = FontManager.get_instance()
+        
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         pygame.display.set_caption('太空殖民模拟游戏')
         self.clock = pygame.time.Clock()
@@ -126,10 +129,6 @@ class SpaceColonyGame:
         self.message_log = MessageLog(
             50, SCREEN_HEIGHT - 180, 500, 100
         )
-        
-        self.font_large = pygame.font.Font(None, 36)
-        self.font_medium = pygame.font.Font(None, 24)
-        self.font_small = pygame.font.Font(None, 18)
     
     def init_starting_buildings(self):
         self.building_manager.add_building('habitat', 3, 3, self.resource_manager)
@@ -409,12 +408,12 @@ class SpaceColonyGame:
             max_val = self.resource_manager.get_max_storage(resource)
             bar.draw(self.screen, current, max_val)
         
-        day_text = self.font_medium.render(f'第 {self.day} 天', True, WHITE)
+        day_text = render_text(f'第 {self.day} 天', 24, WHITE)
         self.screen.blit(day_text, (SCREEN_WIDTH - 150, 25))
         
         worker_count = self.worker_manager.get_total_workers()
         idle_count = self.worker_manager.get_idle_count()
-        worker_text = self.font_small.render(f'工人: {worker_count} (空闲: {idle_count})', True, WHITE)
+        worker_text = render_text(f'工人: {worker_count} (空闲: {idle_count})', 18, WHITE)
         self.screen.blit(worker_text, (SCREEN_WIDTH - 150, 50))
         
         self.build_panel.draw(self.screen)
@@ -433,10 +432,10 @@ class SpaceColonyGame:
             cost_text = ', '.join([f'{k}: {v}' for k, v in cost.items()])
             
             preview_text = f'建造: {building_name} (成本: {cost_text})'
-            preview_surf = self.font_small.render(preview_text, True, YELLOW)
+            preview_surf = render_text(preview_text, 16, YELLOW)
             self.screen.blit(preview_surf, (self.grid_offset_x, self.grid_offset_y - 30))
             
-            hint_surf = self.font_small.render('点击空地放置 | ESC取消', True, GRAY)
+            hint_surf = render_text('点击空地放置 | ESC取消', 14, GRAY)
             self.screen.blit(hint_surf, (self.grid_offset_x, self.grid_offset_y - 15))
     
     def draw_game_over(self):
@@ -445,19 +444,19 @@ class SpaceColonyGame:
         self.screen.blit(overlay, (0, 0))
         
         title_text = '游戏结束'
-        title_surf = self.font_large.render(title_text, True, RED)
+        title_surf = render_text(title_text, 48, RED)
         title_rect = title_surf.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 80))
         self.screen.blit(title_surf, title_rect)
         
-        day_surf = self.font_medium.render(f'存活天数: {self.day} 天', True, WHITE)
+        day_surf = render_text(f'存活天数: {self.day} 天', 28, WHITE)
         day_rect = day_surf.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 30))
         self.screen.blit(day_surf, day_rect)
         
-        reason_surf = self.font_medium.render(self.failure_message, True, ORANGE)
+        reason_surf = render_text(self.failure_message, 24, ORANGE)
         reason_rect = reason_surf.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 20))
         self.screen.blit(reason_surf, reason_rect)
         
-        restart_surf = self.font_small.render('按 R 键重新开始', True, GRAY)
+        restart_surf = render_text('按 R 键重新开始', 20, GRAY)
         restart_rect = restart_surf.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 80))
         self.screen.blit(restart_surf, restart_rect)
     

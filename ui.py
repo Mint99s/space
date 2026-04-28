@@ -1,6 +1,8 @@
+# -*- coding: utf-8 -*-
 import pygame
 import os
 from config import *
+from font_manager import FontManager, render_text
 
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 
@@ -22,7 +24,7 @@ class Button:
             self.image = pygame.image.load(image_path).convert_alpha()
             self.image = pygame.transform.scale(self.image, (width, height))
         
-        self.font = pygame.font.Font(None, 24)
+        self.font_size = 20
     
     def draw(self, screen):
         if self.image:
@@ -33,7 +35,7 @@ class Button:
             pygame.draw.rect(screen, DARK_GRAY, self.rect, 2)
             
             if self.text:
-                text_surf = self.font.render(self.text, True, self.text_color)
+                text_surf = render_text(self.text, self.font_size, self.text_color)
                 text_rect = text_surf.get_rect(center=self.rect.center)
                 screen.blit(text_surf, text_rect)
         
@@ -65,8 +67,6 @@ class ResourceBar:
         self.height = height
         self.resource_type = resource_type
         self.icon_image = icon_image
-        
-        self.font = pygame.font.Font(None, 20)
     
     def get_resource_color(self):
         colors = {
@@ -104,11 +104,11 @@ class ResourceBar:
             screen.blit(self.icon_image, icon_rect)
         
         value_text = f'{int(current_value)}/{max_value}'
-        text_surf = self.font.render(value_text, True, WHITE)
+        text_surf = render_text(value_text, 18, WHITE)
         text_rect = text_surf.get_rect(center=bar_bg_rect.center)
         screen.blit(text_surf, text_rect)
         
-        name_surf = self.font.render(self.get_resource_name(), True, WHITE)
+        name_surf = render_text(self.get_resource_name(), 16, WHITE)
         name_rect = name_surf.get_rect(x=self.x + 30, y=self.y - 18)
         screen.blit(name_surf, name_rect)
 
@@ -118,7 +118,6 @@ class UIPanel:
         self.title = title
         self.visible = True
         self.buttons = []
-        self.font = pygame.font.Font(None, 24)
     
     def add_button(self, button):
         self.buttons.append(button)
@@ -131,7 +130,7 @@ class UIPanel:
         pygame.draw.rect(screen, GRAY, self.rect, 2)
         
         if self.title:
-            title_surf = self.font.render(self.title, True, WHITE)
+            title_surf = render_text(self.title, 20, WHITE)
             title_rect = title_surf.get_rect(x=self.rect.x + 10, y=self.rect.y + 5)
             
             pygame.draw.rect(screen, (60, 60, 80), 
@@ -197,7 +196,6 @@ class BuildPanel(UIPanel):
 class InfoPanel(UIPanel):
     def __init__(self, x, y, width, height):
         super().__init__(x, y, width, height, '信息面板')
-        self.font_small = pygame.font.Font(None, 18)
         self.selected_building_info = None
     
     def set_selected_building(self, building, building_manager):
@@ -229,18 +227,17 @@ class InfoPanel(UIPanel):
             ]
             
             for line in lines:
-                text_surf = self.font_small.render(line, True, WHITE)
+                text_surf = render_text(line, 16, WHITE)
                 screen.blit(text_surf, (self.rect.x + 10, y_offset))
                 y_offset += 25
         else:
-            text_surf = self.font_small.render('点击建筑查看详情', True, GRAY)
+            text_surf = render_text('点击建筑查看详情', 16, GRAY)
             screen.blit(text_surf, (self.rect.x + 10, y_offset))
 
 class MessageLog:
     def __init__(self, x, y, width, height):
         self.rect = pygame.Rect(x, y, width, height)
         self.messages = []
-        self.font = pygame.font.Font(None, 18)
         self.max_messages = 10
     
     def add_message(self, text, color=WHITE):
@@ -254,7 +251,7 @@ class MessageLog:
         
         y_offset = self.rect.y + 5
         for text, color in reversed(self.messages):
-            text_surf = self.font.render(text, True, color)
+            text_surf = render_text(text, 16, color)
             screen.blit(text_surf, (self.rect.x + 5, y_offset))
             y_offset += 20
             if y_offset > self.rect.y + self.rect.height - 5:
@@ -265,7 +262,6 @@ class TechPanel(UIPanel):
         super().__init__(x, y, width, height, '科技树')
         self.tech_manager = tech_manager
         self.game_manager = game_manager
-        self.font_small = pygame.font.Font(None, 16)
         self._create_tech_buttons()
     
     def _create_tech_buttons(self):
@@ -324,8 +320,7 @@ class TechPanel(UIPanel):
         super().draw(screen)
         
         researched = self.tech_manager.get_researched_techs()
-        available = self.tech_manager.get_available_techs()
         
         status_text = f'已研究: {len(researched)}/4'
-        status_surf = self.font_small.render(status_text, True, WHITE)
+        status_surf = render_text(status_text, 14, WHITE)
         screen.blit(status_surf, (self.rect.x + 10, self.rect.y + self.rect.height - 25))
